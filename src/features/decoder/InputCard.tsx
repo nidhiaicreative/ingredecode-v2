@@ -5,7 +5,6 @@ import { SAMPLE_CHIPS, type SampleChip } from "./example";
 import { formatBytes, processImageFile, type AttachedImage } from "./image";
 import {
   CHECK_FOR_OPTIONS,
-  LANGUAGE_LABELS,
   PRODUCT_TYPE_INPUT_LABELS,
   STYLE_LABELS,
 } from "./schema";
@@ -42,7 +41,7 @@ export function InputCard({
 
   const canSubmit = (input.trim().length >= 3 || Boolean(image)) && !isLoading && !imageBusy;
 
-  const customizeSummary = `${LANGUAGE_LABELS[toggles.language]} • ${STYLE_LABELS[toggles.style]} • ${PRODUCT_TYPE_INPUT_LABELS[toggles.productType]}`;
+  const customizeSummary = `${STYLE_LABELS[toggles.style]} • ${PRODUCT_TYPE_INPUT_LABELS[toggles.productType]}`;
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -264,44 +263,56 @@ export function InputCard({
         ) : null}
       </div>
 
-      {/* Check for: context pills (kept visible above CTA) */}
-      <div className="mt-5">
-        <span
-          id="check-for-label"
-          className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground"
-        >
-          Check for:
-        </span>
-        <div
-          role="radiogroup"
-          aria-labelledby="check-for-label"
-          className="mt-2 flex flex-wrap gap-2"
-        >
-          {CHECK_FOR_OPTIONS.map((opt) => {
-            const active = toggles.checkFor === opt.value;
-            return (
-              <button
-                key={opt.value}
-                type="button"
-                role="radio"
-                aria-checked={active}
-                onClick={() => onToggles({ ...toggles, checkFor: opt.value })}
-                className={cn(
-                  "min-h-9 rounded-full border px-3.5 text-sm transition-colors duration-150",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
-                  active
-                    ? "border-primary bg-primary text-primary-foreground shadow-[var(--shadow-quiet)]"
-                    : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
-                )}
-              >
-                {opt.label}
-              </button>
-            );
-          })}
+      {/* Check for & Language (kept visible above CTA) */}
+      <div className="mt-5 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span
+            id="check-for-label"
+            className="text-xs font-medium uppercase tracking-[0.14em] text-muted-foreground"
+          >
+            Check for:
+          </span>
+          <div
+            role="radiogroup"
+            aria-labelledby="check-for-label"
+            className="mt-2 flex flex-wrap gap-2"
+          >
+            {CHECK_FOR_OPTIONS.map((opt) => {
+              const active = toggles.checkFor === opt.value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => onToggles({ ...toggles, checkFor: opt.value })}
+                  className={cn(
+                    "min-h-9 rounded-full border px-3.5 text-sm transition-colors duration-150",
+                    "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+                    active
+                      ? "border-primary bg-primary text-primary-foreground shadow-[var(--shadow-quiet)]"
+                      : "border-border bg-background text-muted-foreground hover:border-primary/40 hover:text-foreground",
+                  )}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
+
+        <ToggleGroup
+          label="Language"
+          value={toggles.language}
+          onChange={(v) => onToggles({ ...toggles, language: v })}
+          options={[
+            { value: "en", label: "English" },
+            { value: "hinglish", label: "Hinglish" },
+          ]}
+        />
       </div>
 
-      {/* Collapsed Customize toggle pill for Language, Explanation, and Product type */}
+      {/* Collapsed Customize toggle pill for Explanation and Product type */}
       <div className="mt-4">
         <button
           type="button"
@@ -326,15 +337,6 @@ export function InputCard({
             id="customize-options-panel"
             className="mt-3 flex flex-wrap gap-4 rounded-xl border border-border bg-secondary/35 p-4 sm:gap-5"
           >
-            <ToggleGroup
-              label="Language"
-              value={toggles.language}
-              onChange={(v) => onToggles({ ...toggles, language: v })}
-              options={[
-                { value: "en", label: "English" },
-                { value: "hinglish", label: "Hinglish" },
-              ]}
-            />
             <ToggleGroup
               label="Explanation"
               value={toggles.style}
