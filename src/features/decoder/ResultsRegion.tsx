@@ -6,14 +6,19 @@ import type { DecoderState } from "./useDecoder";
 
 type Props = {
   state: DecoderState;
-  onExample: () => void;
   onRetry: () => void;
+  sectionRef?: React.Ref<HTMLElement>;
 };
 
-export function ResultsRegion({ state, onExample, onRetry }: Props) {
+export function ResultsRegion({ state, onRetry, sectionRef }: Props) {
   return (
-    <section aria-live="polite" aria-atomic="false" className="mt-6">
-      {state.kind === "idle" ? <ResultsEmpty onExample={onExample} /> : null}
+    <section
+      ref={sectionRef}
+      aria-live="polite"
+      aria-atomic="false"
+      className="mt-6 scroll-mt-6"
+    >
+      {state.kind === "idle" ? <ResultsEmpty /> : null}
       {state.kind === "loading" ? <ResultsSkeleton /> : null}
       {state.kind === "error" ? (
         <ResultsError code={state.code} message={state.message} onRetry={onRetry} />

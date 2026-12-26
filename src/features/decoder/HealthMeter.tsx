@@ -39,11 +39,10 @@ export function HealthMeter({ score, category, productType = "food" }: Props) {
   const meta = CATEGORY_META[category];
   const pct = Math.max(0, Math.min(100, score));
   const frequency = getFrequencyGuide(pct, productType);
-  const [fill, setFill] = useState(0);
+  const [fill, setFill] = useState(pct);
 
   useEffect(() => {
-    const id = requestAnimationFrame(() => setFill(pct));
-    return () => cancelAnimationFrame(id);
+    setFill(pct);
   }, [pct]);
 
   return (

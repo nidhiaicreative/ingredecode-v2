@@ -19,16 +19,14 @@ export function formatShareSummary(data: DecodeResult): string {
   const checkForLabel = CHECK_FOR_LABELS[checkFor];
   const score = Math.max(0, Math.min(100, Math.round(data.health_meter.score)));
   const categoryLabel = CATEGORY_TEXT[data.health_meter.category];
+  const frequency = getFrequencyGuide(score, data.mode_used.product_type);
 
-  const lines: string[] = [
-    `*IngreDecode — ${productLabel} Breakdown*`,
-  ];
+  const lines: string[] = [`*IngreDecode — ${productLabel} Breakdown*`];
 
   if (checkFor !== "general") {
     lines.push(`Checked for: ${checkForLabel}`);
   }
 
-  const frequency = getFrequencyGuide(score, data.mode_used.product_type);
   lines.push(`Health Meter: *${score}/100* (${categoryLabel})`);
   lines.push(`How often: ${frequency.emoji} ${frequency.label}`);
 
@@ -42,18 +40,25 @@ export function formatShareSummary(data: DecodeResult): string {
     );
   }
 
+  lines.push("", `*Bottom Line*`, data.overall_summary);
+
   if (data.buying_recommendation) {
     lines.push("", `*If I were buying this…*`, data.buying_recommendation);
   }
 
-  lines.push("", `*Summary*`, data.overall_summary);
+  const worthNoting =
+    data.worth_noting.length > 0
+      ? data.worth_noting.map((w) => (w.reason ? `• ${w.name}: ${w.reason}` : `• ${w.name}`))
+      : data.flagged_ingredients.map((item) => `• ${item}`);
 
-  if (data.flagged_ingredients.length > 0) {
-    lines.push(
-      "",
-      `*Watch-outs*`,
-      data.flagged_ingredients.map((item) => `• ${item}`).join("\n"),
-    );
+  lines.push(
+    "",
+    `*Worth Noting*`,
+    worthNoting.length > 0 ? worthNoting.join("\n") : "None found",
+  );
+
+  if (data.science_check) {
+    lines.push("", `*Science Check*`, data.science_check);
   }
 
   lines.push("", "— Decoded with IngreDecode");

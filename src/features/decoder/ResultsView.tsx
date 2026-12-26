@@ -2,6 +2,8 @@ import { GrandmaTest } from "./GrandmaTest";
 import { OverallSummary } from "./OverallSummary";
 import { HealthMeter } from "./HealthMeter";
 import { FlaggedIngredients } from "./FlaggedIngredients";
+import { FunctionalGroups } from "./FunctionalGroups";
+import { ScienceCheck } from "./ScienceCheck";
 import { IngredientList } from "./IngredientList";
 import { PlainLanguageExplanation } from "./PlainLanguageExplanation";
 import { ShareActions } from "./ShareActions";
@@ -31,6 +33,14 @@ export function ResultsView({ data }: Props) {
   const checkFor = data.mode_used.check_for ?? "general";
   const isFood = productType === "food";
 
+  // Combine worth_noting names and flagged_ingredients so cards always reflect watch-outs accurately.
+  const allFlagged = Array.from(
+    new Set([
+      ...data.flagged_ingredients,
+      ...data.worth_noting.map((w) => w.name),
+    ]),
+  );
+
   return (
     <div className="space-y-6 sm:space-y-8">
       <Reveal delay={0}>
@@ -38,9 +48,10 @@ export function ResultsView({ data }: Props) {
           summary={data.overall_summary}
           recommendation={data.buying_recommendation}
           checkFor={checkFor}
+          productType={productType}
         />
       </Reveal>
-      <Reveal delay={80}>
+      <Reveal delay={60}>
         <HealthMeter
           score={data.health_meter.score}
           category={data.health_meter.category}
@@ -48,27 +59,43 @@ export function ResultsView({ data }: Props) {
         />
       </Reveal>
       {isFood ? (
-        <Reveal delay={120}>
+        <Reveal delay={100}>
           <GrandmaTest items={data.ingredients} />
         </Reveal>
       ) : null}
-      <Reveal delay={160}>
-        <FlaggedIngredients items={data.flagged_ingredients} checkFor={checkFor} />
+      <Reveal delay={140}>
+        <FlaggedIngredients
+          items={data.flagged_ingredients}
+          worthNoting={data.worth_noting}
+          checkFor={checkFor}
+        />
       </Reveal>
-      <Reveal delay={240}>
+      {data.what_the_rest_does.length > 0 ? (
+        <Reveal delay={180}>
+          <FunctionalGroups groups={data.what_the_rest_does} />
+        </Reveal>
+      ) : null}
+      {data.science_check ? (
+        <Reveal delay={220}>
+          <ScienceCheck text={data.science_check} />
+        </Reveal>
+      ) : null}
+      <Reveal delay={260}>
         <IngredientList
           items={data.ingredients}
-          flaggedIngredients={data.flagged_ingredients}
+          flaggedIngredients={allFlagged}
         />
       </Reveal>
-      <Reveal delay={320}>
-        <PlainLanguageExplanation
-          text={data.plain_language_explanation}
-          productType={productType}
-        />
-      </Reveal>
+      {data.plain_language_explanation ? (
+        <Reveal delay={300}>
+          <PlainLanguageExplanation
+            text={data.plain_language_explanation}
+            productType={productType}
+          />
+        </Reveal>
+      ) : null}
       {data.extracted_text ? (
-        <Reveal delay={360}>
+        <Reveal delay={340}>
           <details className="rounded-[var(--radius-card)] border border-border bg-secondary/40 px-5 py-4 text-sm text-muted-foreground">
             <summary className="cursor-pointer font-medium text-foreground">
               Text read from your photo
@@ -79,7 +106,7 @@ export function ResultsView({ data }: Props) {
           </details>
         </Reveal>
       ) : null}
-      <Reveal delay={400}>
+      <Reveal delay={380}>
         <ShareActions data={data} />
       </Reveal>
     </div>

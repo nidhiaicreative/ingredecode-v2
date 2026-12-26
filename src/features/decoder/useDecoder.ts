@@ -8,20 +8,20 @@ import type {
   ExplanationStyle,
   ImageInput,
   Language,
-  ProductType,
+  ProductTypeInput,
 } from "./schema";
 
 export type Toggles = {
   language: Language;
   style: ExplanationStyle;
-  productType: ProductType;
+  productType: ProductTypeInput;
   checkFor: CheckFor;
 };
 
 export const defaultToggles: Toggles = {
   language: "en",
   style: "simple",
-  productType: "food",
+  productType: "auto",
   checkFor: "general",
 };
 

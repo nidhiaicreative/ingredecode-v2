@@ -3,6 +3,7 @@ import { z } from "zod";
 export const languageEnum = z.enum(["en", "hinglish"]);
 export const styleEnum = z.enum(["simple", "detailed"]);
 export const productTypeEnum = z.enum(["food", "skincare", "medicine"]);
+export const productTypeInputEnum = z.enum(["auto", "food", "skincare", "medicine"]);
 export const checkForEnum = z.enum([
   "general",
   "kids_mom",
@@ -22,6 +23,17 @@ export const allowedImageMimeEnum = z.enum([
   "image/heif",
 ]);
 
+export const worthNotingItemSchema = z.object({
+  name: z.string(),
+  reason: z.string(),
+});
+
+export const functionalGroupSchema = z.object({
+  role: z.string(),
+  ingredients: z.array(z.string()),
+  summary: z.string(),
+});
+
 export const decodeResultSchema = z.object({
   overall_summary: z.string(),
   buying_recommendation: z.string().optional().default(""),
@@ -31,6 +43,9 @@ export const decodeResultSchema = z.object({
     category: categoryEnum,
   }),
   flagged_ingredients: z.array(z.string()),
+  worth_noting: z.array(worthNotingItemSchema).optional().default([]),
+  what_the_rest_does: z.array(functionalGroupSchema).optional().default([]),
+  science_check: z.string().optional().default(""),
   ingredients: z.array(
     z.object({
       name: z.string(),
@@ -42,7 +57,7 @@ export const decodeResultSchema = z.object({
       kitchen_familiarity: kitchenFamiliarityEnum.optional().default("processed"),
     }),
   ),
-  plain_language_explanation: z.string(),
+  plain_language_explanation: z.string().optional().default(""),
   mode_used: z.object({
     language: languageEnum,
     explanation_style: styleEnum,
@@ -55,6 +70,7 @@ export type DecodeResult = z.infer<typeof decodeResultSchema>;
 export type Language = z.infer<typeof languageEnum>;
 export type ExplanationStyle = z.infer<typeof styleEnum>;
 export type ProductType = z.infer<typeof productTypeEnum>;
+export type ProductTypeInput = z.infer<typeof productTypeInputEnum>;
 export type CheckFor = z.infer<typeof checkForEnum>;
 export type HealthCategory = z.infer<typeof categoryEnum>;
 export type EvidenceLevel = z.infer<typeof evidenceEnum>;
@@ -75,7 +91,24 @@ export const CHECK_FOR_LABELS: Record<CheckFor, string> = {
   weight_loss: "Weight Loss",
 };
 
+export const LANGUAGE_LABELS: Record<Language, string> = {
+  en: "English",
+  hinglish: "Hinglish",
+};
+
+export const STYLE_LABELS: Record<ExplanationStyle, string> = {
+  simple: "Simple",
+  detailed: "Detailed",
+};
+
 export const PRODUCT_TYPE_LABELS: Record<ProductType, string> = {
+  food: "Food",
+  skincare: "Skincare",
+  medicine: "Medicine",
+};
+
+export const PRODUCT_TYPE_INPUT_LABELS: Record<ProductTypeInput, string> = {
+  auto: "Auto-detect",
   food: "Food",
   skincare: "Skincare",
   medicine: "Medicine",
@@ -96,7 +129,7 @@ export const decodeInputSchema = z
     toggles: z.object({
       language: languageEnum,
       style: styleEnum,
-      productType: productTypeEnum,
+      productType: productTypeInputEnum,
       checkFor: checkForEnum.optional().default("general"),
     }),
   })

@@ -1,9 +1,14 @@
 import { useRef, useState, type ClipboardEvent, type DragEvent } from "react";
-import { Camera, ImagePlus, Loader2, X } from "lucide-react";
+import { Camera, ChevronDown, ImagePlus, Loader2, SlidersHorizontal, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SAMPLE_CHIPS, type SampleChip } from "./example";
 import { formatBytes, processImageFile, type AttachedImage } from "./image";
-import { CHECK_FOR_OPTIONS } from "./schema";
+import {
+  CHECK_FOR_OPTIONS,
+  LANGUAGE_LABELS,
+  PRODUCT_TYPE_INPUT_LABELS,
+  STYLE_LABELS,
+} from "./schema";
 import { ToggleGroup } from "./ToggleGroup";
 import type { Toggles } from "./useDecoder";
 
@@ -33,8 +38,11 @@ export function InputCard({
   const [imageBusy, setImageBusy] = useState(false);
   const [imageError, setImageError] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
+  const [showCustomize, setShowCustomize] = useState(false);
 
   const canSubmit = (input.trim().length >= 3 || Boolean(image)) && !isLoading && !imageBusy;
+
+  const customizeSummary = `${LANGUAGE_LABELS[toggles.language]} • ${STYLE_LABELS[toggles.style]} • ${PRODUCT_TYPE_INPUT_LABELS[toggles.productType]}`;
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -160,7 +168,7 @@ export function InputCard({
         value={input}
         onChange={(e) => onInput(e.target.value)}
         onPaste={handlePaste}
-        rows={6}
+        rows={5}
         maxLength={4000}
         placeholder={
           image
@@ -242,7 +250,7 @@ export function InputCard({
               <ImagePlus className="h-3.5 w-3.5 text-primary" aria-hidden />
               <span>Upload screenshot</span>
             </button>
-            <span className="text-xs text-muted-foreground">
+            <span className="hidden text-xs text-muted-foreground sm:inline [@media(pointer:coarse)]:hidden">
               {isDragging
                 ? "Drop label image here…"
                 : "or drag, drop, or paste an image"}
@@ -256,7 +264,7 @@ export function InputCard({
         ) : null}
       </div>
 
-      {/* Check for: context pills */}
+      {/* Check for: context pills (kept visible above CTA) */}
       <div className="mt-5">
         <span
           id="check-for-label"
@@ -293,39 +301,66 @@ export function InputCard({
         </div>
       </div>
 
-      {/* Existing mode toggles */}
-      <div className="mt-5 flex flex-wrap gap-4 sm:gap-5">
-        <ToggleGroup
-          label="Language"
-          value={toggles.language}
-          onChange={(v) => onToggles({ ...toggles, language: v })}
-          options={[
-            { value: "en", label: "English" },
-            { value: "hinglish", label: "Hinglish" },
-          ]}
-        />
-        <ToggleGroup
-          label="Explanation"
-          value={toggles.style}
-          onChange={(v) => onToggles({ ...toggles, style: v })}
-          options={[
-            { value: "simple", label: "Simple" },
-            { value: "detailed", label: "Detailed" },
-          ]}
-        />
-        <ToggleGroup
-          label="Product type"
-          value={toggles.productType}
-          onChange={(v) => onToggles({ ...toggles, productType: v })}
-          options={[
-            { value: "food", label: "Food" },
-            { value: "skincare", label: "Skincare" },
-            { value: "medicine", label: "Medicine" },
-          ]}
-        />
+      {/* Collapsed Customize toggle pill for Language, Explanation, and Product type */}
+      <div className="mt-4">
+        <button
+          type="button"
+          onClick={() => setShowCustomize((prev) => !prev)}
+          aria-expanded={showCustomize}
+          aria-controls="customize-options-panel"
+          className="inline-flex min-h-9 max-w-full items-center gap-2 rounded-full border border-border bg-secondary/50 px-3.5 text-xs font-medium text-muted-foreground transition-colors hover:border-primary/30 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          <SlidersHorizontal className="h-3.5 w-3.5 shrink-0 text-primary" aria-hidden />
+          <span className="truncate">Customize ({customizeSummary})</span>
+          <ChevronDown
+            className={cn(
+              "h-3.5 w-3.5 shrink-0 transition-transform duration-200",
+              showCustomize && "rotate-180",
+            )}
+            aria-hidden
+          />
+        </button>
+
+        {showCustomize ? (
+          <div
+            id="customize-options-panel"
+            className="mt-3 flex flex-wrap gap-4 rounded-xl border border-border bg-secondary/35 p-4 sm:gap-5"
+          >
+            <ToggleGroup
+              label="Language"
+              value={toggles.language}
+              onChange={(v) => onToggles({ ...toggles, language: v })}
+              options={[
+                { value: "en", label: "English" },
+                { value: "hinglish", label: "Hinglish" },
+              ]}
+            />
+            <ToggleGroup
+              label="Explanation"
+              value={toggles.style}
+              onChange={(v) => onToggles({ ...toggles, style: v })}
+              options={[
+                { value: "simple", label: "Simple" },
+                { value: "detailed", label: "Detailed" },
+              ]}
+            />
+            <ToggleGroup
+              label="Product type"
+              value={toggles.productType}
+              onChange={(v) => onToggles({ ...toggles, productType: v })}
+              options={[
+                { value: "auto", label: "Auto-detect" },
+                { value: "food", label: "Food" },
+                { value: "skincare", label: "Skincare" },
+                { value: "medicine", label: "Medicine" },
+              ]}
+            />
+          </div>
+        ) : null}
       </div>
 
-      <div className="mt-6 flex items-center justify-between gap-3">
+      {/* Footer / CTA */}
+      <div className="mt-5 flex items-center justify-between gap-3">
         <p className="text-xs text-muted-foreground">
           {image ? "Photo attached" : `${input.length}/4000`}
         </p>

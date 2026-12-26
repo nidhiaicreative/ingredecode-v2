@@ -1,9 +1,9 @@
+import { useEffect, useRef } from "react";
 import { Hero } from "./Hero";
 import { InputCard } from "./InputCard";
 import { ResultsRegion } from "./ResultsRegion";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
-import { SAMPLE_CHIPS } from "./example";
 import { useDecoder } from "./useDecoder";
 
 export function DecoderPage() {
@@ -19,12 +19,13 @@ export function DecoderPage() {
     retry,
   } = useDecoder();
 
-  const handleExample = () => {
-    const sample = SAMPLE_CHIPS[0];
-    setImage(null);
-    setInput(sample.text);
-    setToggles({ ...toggles, productType: sample.productType });
-  };
+  const resultsRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (state.kind === "loading") {
+      resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [state.kind]);
 
   return (
     <div className="min-h-dvh bg-background">
@@ -42,7 +43,11 @@ export function DecoderPage() {
             onSubmit={submit}
             isLoading={state.kind === "loading"}
           />
-          <ResultsRegion state={state} onExample={handleExample} onRetry={retry} />
+          <ResultsRegion
+            sectionRef={resultsRef}
+            state={state}
+            onRetry={retry}
+          />
         </section>
         <SiteFooter />
       </main>
